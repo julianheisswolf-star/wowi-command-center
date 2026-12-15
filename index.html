@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WOWI Command Center | Julian Heißwolf</title>
+<meta name="claude:search" content="Einseitige Vertriebs-Kommandozentrale für einen Außendienstler im Energievertrieb an die Wohnungswirtschaft: Uhr, Kalender, Aufgaben, E-Mails, radarartiger Sales Circle mit priorisierten Unternehmen, Sales Funnel, Netto-Gehaltsrechner mit Provision nach Provisionsvereinbarung und Lohnsteuer, Einwandbehandlung aus der Wissensbasis. Dunkles, holografisches Cockpit in Schwarz, Grau, Orange und Weiß, alles ohne Scrollen auf einem Monitor. Beispieldaten.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/src/styles.css">
+</head>
+<body>
+<div class="app">
+  <header>
+    <div class="brand">
+      <svg viewBox="0 0 520 105" fill="none" aria-label="wowi energy solutions gmbh"><text x="0" y="56" fill="#E6E5E2" font-family="Inter,Arial" font-size="56" font-weight="500" letter-spacing="-1.5">wowi</text><text x="150" y="56" fill="#F39200" font-family="Inter,Arial" font-size="56" letter-spacing="-1">energy</text><text x="2" y="92" fill="#9A9A98" font-family="Inter,Arial" font-size="25" letter-spacing=".4">solutions gmbh</text><path d="M188 88 L452 88 L452 43 L483 8 L514 43 L514 88" stroke="#F39200" stroke-width="5.5"/></svg>
+      <div class="who"><b>Command Center · Julian Heißwolf</b><br>PLZ 34–36 · 60–65 · 90–92 · 95–99</div>
+    </div>
+    <div class="clock"><div id="time" class="num">--:--</div><div id="date">&nbsp;</div></div>
+    <div class="ticker" id="ticker"></div>
+  </header>
+
+  <main>
+    <div class="col left">
+      <section class="p" aria-label="Aufgaben">
+        <div class="h"><h2>Aufgaben &amp; To-dos</h2><div class="seg" id="tf"><button type="button" data-f="open" class="on">Offen</button><button type="button" data-f="done">Erledigt</button></div></div>
+        <div class="list" id="tasks"></div>
+        <form class="add" id="taskForm"><input id="taskIn" placeholder="Neue Aufgabe …" aria-label="Neue Aufgabe" required><button class="btn" type="submit">+</button></form>
+      </section>
+      <section class="p" aria-label="E-Mails">
+        <div class="h"><h2>Posteingang</h2><small id="mailCount"></small></div>
+        <div class="list" id="mails"></div>
+        <div class="note">Beispiel-Postfach. Produktiv: Outlook/HubSpot-Inbox.</div>
+      </section>
+    </div>
+
+    <div class="col mid">
+      <section class="p" aria-label="Sales Circle">
+        <div class="h"><h2>Sales Circle · Top 20 deiner Region</h2><small id="radarSub"></small></div>
+        <div class="circ">
+          <div class="radar" id="radar"></div>
+          <div class="prio"><div id="prio" class="prio"></div><div class="detail" id="detail"></div></div>
+        </div>
+      </section>
+      <div class="duo">
+        <section class="p" aria-label="Sales Funnel">
+          <div class="h"><h2>Sales Funnel 2027</h2><small>Konversion</small></div>
+          <div class="fn" id="funnel"></div>
+        </section>
+        <section class="p" aria-label="Häufigste Einwände">
+          <div class="h"><h2>Einwände</h2><small title="Wissensbasis v0.1 vom 07.12.2026, Entwurf, nicht freigegeben">Wissensbasis v0.1 · 26</small></div>
+          <div class="cats" id="ocats"></div>
+          <div class="ob" id="objs"></div>
+          <div class="ans" id="ans"></div>
+        </section>
+      </div>
+    </div>
+
+    <div class="col right">
+      <section class="p" aria-label="Kalender">
+        <div class="calh"><button type="button" id="calPrev" aria-label="Vormonat">‹</button><span id="calT"></span><button type="button" id="calNext" aria-label="Folgemonat">›</button></div>
+        <div class="cal" id="cal"></div>
+        <div class="appts" id="appts"></div>
+      </section>
+      <section class="p" aria-label="Gehalt und Provision">
+        <div class="h"><h2>Gehalt &amp; Provision</h2><div class="seg"><button type="button" id="pmPrev" aria-label="Vormonat">‹</button><button type="button" id="pmLbl" class="on" style="min-width:5.6rem"></button><button type="button" id="pmNext" aria-label="Folgemonat">›</button></div></div>
+        <div class="pay">
+          <div class="net"><small>Auszahlung netto</small><b class="num" id="pNet"></b><span id="pSub"></span></div>
+          <div class="brk" id="pBrk"></div>
+          <div class="vy" id="pVy"></div>
+          <div class="track" id="track"></div>
+          <div class="wi">
+            <label for="what">Was-wäre-wenn: neuer Abschluss (VoC) <b class="num" id="whatV"></b></label>
+            <input type="range" id="what" min="0" max="600000" step="5000" value="150000">
+            <div class="out" id="whatOut"></div>
+          </div>
+        </div>
+        <div class="note"><button type="button" class="linkb" id="pOpen">Abrechnung · Verträge · Einstellungen</button> · Anlage 1 + Lohnsteuer-PAP 2026, StKl IV</div>
+      </section>
+    </div>
+  </main>
+</div>
+<div class="ov" id="ov" role="dialog" aria-modal="true" aria-label="Gehalt und Provision"><div class="md"><button type="button" class="btn g x" id="ovX">Schließen</button><h3>Gehalt &amp; Provision · Julian Heißwolf</h3><div class="tabs seg" id="ovTabs"><button type="button" data-t="abr" class="on">Abrechnung</button><button type="button" data-t="ver">Verträge</button><button type="button" data-t="ein">Einstellungen</button><button type="button" data-t="reg">Regeln &amp; Prüfpunkte</button></div><div id="ovB"></div></div></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<!--MARKT-DATA-->
+<script type="module" src="/src/main.ts"></script>
+</body>
+</html>

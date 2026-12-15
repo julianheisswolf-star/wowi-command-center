@@ -1,0 +1,224 @@
+{
+ "kategorien": {
+  "A": "Status quo",
+  "B": "Preis",
+  "C": "Timing",
+  "D": "Aufwand",
+  "E": "Entscheidung",
+  "F": "Vertrauen",
+  "G": "Messdienst",
+  "H": "Ökostrom",
+  "I": "Vorwände"
+ },
+ "einwaende": [
+  {
+   "id": "A1",
+   "q": "Wir haben einen Versorger und sind zufrieden.",
+   "w": "Kein akuter Schmerz, Wechsel wird mit Risiko verbunden.",
+   "a": "Das ist eine gute Ausgangslage. Wir ersetzen Ihren Versorger nicht zwingend, wir prüfen, ob Konditionen und Einkaufszeitpunkt für den ganzen Bestand noch passen.",
+   "f": "Wann wurden die Konditionen zuletzt gegen den Markt geprüft?",
+   "h": ""
+  },
+  {
+   "id": "A2",
+   "q": "Wir kaufen über einen Rahmenvertrag oder eine Einkaufsgemeinschaft.",
+   "w": "Bündelung ist schon gelöst, oder man glaubt das.",
+   "a": "Dann haben Sie den wichtigsten Hebel schon genutzt. Spannend ist, ob alle Objekte drin sind und ob die Beschaffungsstrategie zu Ihrem Risikoprofil passt.",
+   "f": "Sind wirklich alle Liegenschaften im Rahmenvertrag, auch Neuzugänge?",
+   "h": ""
+  },
+  {
+   "id": "A3",
+   "q": "Das macht unser Einkauf selbst.",
+   "w": "Interne Zuständigkeit, Angst vor Bewertung der eigenen Arbeit.",
+   "a": "Dann sprechen wir mit jemandem, der das Thema kennt. Wir verstehen uns als Ergänzung: Marktzugang und Ausschreibung, die Entscheidung bleibt bei Ihnen.",
+   "f": "Wer im Einkauf ist zuständig, und wäre ein kurzer Austausch mit ihm sinnvoll?",
+   "h": ""
+  },
+  {
+   "id": "B1",
+   "q": "Die Energiekosten zahlt doch eh der Mieter.",
+   "w": "Kein eigener Kostendruck, typisch bei Verwaltern.",
+   "a": "Formal ja. Aber Sie sind zur wirtschaftlichen Bewirtschaftung verpflichtet, und hohe Nebenkosten treffen Vermietbarkeit und Rückfragen in der Abrechnung.",
+   "f": "Wie oft gibt es bei Ihnen Diskussionen zu den Nebenkostenabrechnungen?",
+   "h": ""
+  },
+  {
+   "id": "B2",
+   "q": "Was kostet uns Ihre Leistung?",
+   "w": "Kaufsignal oder Prüfung, ob sich das Gespräch lohnt.",
+   "a": "Das hängt vom Umfang ab. Die Bestandsanalyse ist für Sie [kostenfrei / Pauschale X, bitte festlegen]; danach sehen Sie Aufwand und Nutzen schwarz auf weiß.",
+   "f": "Wollen wir mit einem Teil des Bestands starten?",
+   "h": ""
+  },
+  {
+   "id": "B3",
+   "q": "Warum soll ich für Beratung zahlen, wenn ich selbst vergleichen kann?",
+   "w": "Honorar wird als Zusatzkosten gesehen.",
+   "a": "Ein Vergleichsportal kennt Ihren Bestand nicht. Wir bündeln Zählpunkte, wählen den Einkaufszeitpunkt und kümmern uns um Abwicklung und Rechnungsprüfung.",
+   "f": "Wie viel Zeit steckt Ihr Team heute pro Jahr in Vertragsverwaltung und Rechnungsprüfung?",
+   "h": ""
+  },
+  {
+   "id": "B4",
+   "q": "Die Preise sind gerade hoch, wir warten ab.",
+   "w": "Markttiming- Hoffnung, Angst, zum falschen Zeitpunkt zu kaufen.",
+   "a": "Abwarten ist auch eine Einkaufsentscheidung, nur ohne Plan. Eine gestaffelte Beschaffung verteilt das Preisrisiko, statt auf einen Zeitpunkt zu wetten.",
+   "f": "Wie gehen Sie heute mit dem Preisrisiko um: Festpreis, Tranchen oder variabel?",
+   "h": ""
+  },
+  {
+   "id": "B5",
+   "q": "Ein Wettbewerber war günstiger.",
+   "w": "Echtes Angebot vorhanden, oder Verhandlungstaktik.",
+   "a": "Gut, dass Sie vergleichen. Lassen Sie uns prüfen, ob Laufzeit, Preisbestandteile und Leistung wirklich gleich sind.",
+   "f": "Dürfen wir das Angebot neben unsere Analyse legen?",
+   "h": ""
+  },
+  {
+   "id": "C1",
+   "q": "Unser Vertrag läuft noch bis 2028.",
+   "w": "Echter Einwand, aber Information mit Wert.",
+   "a": "Dann haben Sie Zeit, und genau das ist der Vorteil. Gute Beschaffung startet 12 bis 24 Monate vor Lieferbeginn.",
+   "f": "Laufen alle Objekte gleichzeitig aus, oder ist das gestaffelt?",
+   "h": "Vorlaufzeit fachlich bestätigen; CRM: Vertragsende, Wiedervorlage"
+  },
+  {
+   "id": "C2",
+   "q": "Wir haben gerade erst verlängert.",
+   "w": "Thema für die nächsten Jahre erledigt.",
+   "a": "Dann schauen wir nicht auf den Preis, sondern auf die Struktur: Sind alle Objekte erfasst, und stimmen die Abrechnungen?",
+   "f": "Rechnungsprüfung oder Messdienst als Alternativeinstieg",
+   "h": ""
+  },
+  {
+   "id": "C3",
+   "q": "Melden Sie sich in einem halben Jahr.",
+   "w": "Häufig Vorwand.",
+   "a": "Gerne. Damit ich dann nicht bei null anfange: Wann läuft Ihr nächster Vertrag aus, und wer ist dann zuständig?",
+   "f": "Termin mit Datum statt \"irgendwann",
+   "h": ""
+  },
+  {
+   "id": "D1",
+   "q": "Wir haben dafür keine Kapazität.",
+   "w": "Echter Engpass, Personalmangel in Verwaltungen.",
+   "a": "Genau deshalb sprechen wir. Ihr Aufwand ist im Wesentlichen eine Datenlieferung, den Rest machen wir.",
+   "f": "Was wäre für Sie der einfachste Weg, uns die Daten zu geben: Abrechnungen als PDF oder ein Export?",
+   "h": ""
+  },
+  {
+   "id": "D2",
+   "q": "Die Daten haben wir nicht zusammen.",
+   "w": "Liegenschaftsdaten verstreut, Scham über Datenqualität.",
+   "a": "Das ist bei fast allen so. Die letzten Jahresabrechnungen reichen für den Start; den Rest bauen wir gemeinsam auf.",
+   "f": "Konkrete Unterlagenliste vereinbaren",
+   "h": ""
+  },
+  {
+   "id": "D3",
+   "q": "Ein Wechsel ist bei 200 Objekten viel zu aufwendig.",
+   "w": "Angst vor Chaos bei Lieferantenwechsel und Abrechnung.",
+   "a": "Der Wechsel läuft über die Marktprozesse zwischen Versorgern, die Versorgung bleibt durchgehend bestehen. Wir koordinieren die Umstellung.",
+   "f": "Was ist Ihre größte Sorge dabei, die Abrechnung oder die Kommunikation?",
+   "h": ""
+  },
+  {
+   "id": "E1",
+   "q": "Das entscheiden die Eigentümer, nicht wir.",
+   "w": "WEG-Verwaltung: Beschluss in der Eigentümerversammlung nötig.",
+   "a": "Verstanden. Dann helfen wir Ihnen, das Thema beschlussreif vorzubereiten, mit einer Analyse, die Sie dem Beirat vorlegen können.",
+   "f": "Wann ist die nächste Eigentümerversammlung, und wer ist im Beirat treibend?",
+   "h": ""
+  },
+  {
+   "id": "E2",
+   "q": "Das entscheidet die Zentrale bzw. der Gesellschafter.",
+   "w": "Konzern- oder Fondsstruktur, Gesprächspartner ohne Budget.",
+   "a": "Dann ist es sinnvoll, wenn Sie mit Zahlen in das Gespräch gehen. Wir liefern Ihnen die Grundlage.",
+   "f": "Wer ist dort zuständig, und können wir zu dritt sprechen?",
+   "h": ""
+  },
+  {
+   "id": "E3",
+   "q": "Wir müssen öffentlich ausschreiben.",
+   "w": "Kommunales Wohnungsunternehmen, Vergaberecht.",
+   "a": "Das ist für uns kein Hindernis. Wir unterstützen bei der Vorbereitung der Ausschreibung.",
+   "f": "Wann steht die nächste Ausschreibung an?",
+   "h": "prüfen, ob wowi das anbietet und selbst bieten darf; Rechtsfragen an Fachstelle"
+  },
+  {
+   "id": "F1",
+   "q": "Sie kenne ich nicht.",
+   "w": "Fehlende Referenz, Risiko für den Entscheider persönlich.",
+   "a": "Verständlich. Wir arbeiten mit [freigegebene Referenzen, Bestandsgröße] zusammen. Am besten überzeugt Sie die Analyse Ihrer eigenen Zahlen.",
+   "f": "Referenzkontakt anbieten, nur aus freigegebener Liste",
+   "h": ""
+  },
+  {
+   "id": "F2",
+   "q": "In der Energiekrise sind Anbieter pleite gegangen.",
+   "w": "Schlechte Erfahrung 2021/22, Angst vor Ersatzversorgung.",
+   "a": "Genau deshalb gehört die Bonität des Lieferanten zur Auswahl, nicht nur der Preis. Das prüfen wir mit.",
+   "f": "Waren Sie selbst betroffen?",
+   "h": ""
+  },
+  {
+   "id": "F3",
+   "q": "Unsere Verbrauchsdaten geben wir nicht raus.",
+   "w": "Datenschutz, Vertraulichkeit gegenüber Eigentümern.",
+   "a": "Richtig so. Wir arbeiten mit einer Vertraulichkeitsvereinbarung und brauchen nur objektbezogene Daten, keine Mieterdaten.",
+   "f": "NDA anbieten",
+   "h": "AV-Vertrag und NDA bereithalten"
+  },
+  {
+   "id": "G1",
+   "q": "Wir sind langfristig an unseren Messdienstleister gebunden.",
+   "w": "Geräte gemietet, Laufzeiten an Eichfristen gekoppelt.",
+   "a": "Das ist häufig so. Gerade dann lohnt ein Blick, wann Verträge und Eichfristen enden, damit Sie nicht automatisch verlängern.",
+   "f": "Wissen Sie, wann die nächsten Eichfristen fällig sind?",
+   "h": ""
+  },
+  {
+   "id": "G2",
+   "q": "Die Fernablesung macht unser Messdienst schon.",
+   "w": "Thema scheinbar erledigt.",
+   "a": "Gut. Dann ist die Frage, ob Abrechnung und Konditionen nach der Umrüstung noch marktgerecht sind.",
+   "f": "Ist der gesamte Bestand bis Ende 2026 umgerüstet?",
+   "h": ""
+  },
+  {
+   "id": "H1",
+   "q": "Ökostrom ist teurer und am Ende Greenwashing.",
+   "w": "Kosten in der Betriebskostenumlage, Skepsis gegenüber Herkunftsnachweisen.",
+   "a": "Die Mehrkosten sind oft geringer als erwartet, und es gibt Qualitätsunterschiede. Wir zeigen Ihnen beide Varianten mit Preis, dann entscheiden Sie.",
+   "f": "Gibt es bei Ihnen ESG- Vorgaben von Eigentümern oder Investoren?",
+   "h": ""
+  },
+  {
+   "id": "H2",
+   "q": "Für Mieterstrom oder PV haben wir keine Kapazität.",
+   "w": "Komplexität, Abrechnungsaufwand.",
+   "a": "Das ist ein eigenes Thema. Für heute reicht die Frage, ob Sie es in der Bestandsanalyse mit betrachtet haben wollen.",
+   "f": "Interesse im CRM vermerken",
+   "h": "nur wenn wowi das anbietet"
+  },
+  {
+   "id": "I1",
+   "q": "Schicken Sie mir mal Unterlagen.",
+   "w": "Meist höfliche Absage.",
+   "a": "Mache ich gern. Damit es nicht allgemein wird: Was müsste drinstehen, damit es für Sie relevant ist?",
+   "f": "Unterlagen gezielt, Wiedervorlage in 3 Tagen",
+   "h": ""
+  },
+  {
+   "id": "I2",
+   "q": "Kein Interesse.",
+   "w": "Ohne Begründung, oft schlechter Zeitpunkt.",
+   "a": "Verstehe. Darf ich fragen, ob es am Thema liegt oder am Zeitpunkt?",
+   "f": "Bei Thema: sauber beenden, Grund im CRM. Bei Zeitpunkt: Wiedervorlage",
+   "h": ""
+  }
+ ],
+ "quelle": "Einwandbehandlung Energie B2B Wohnungswirtschaft – Wissensbasis v0.1 (07.12.2026), Entwurf, nicht freigegeben"
+}

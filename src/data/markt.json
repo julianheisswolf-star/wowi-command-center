@@ -1,0 +1,214 @@
+{
+ "stand": "2026-12-15",
+ "quelle": "Web-Recherche (öffentliche Unternehmensangaben, Presse)",
+ "firmen": [
+  {
+   "n": "ABG Frankfurt Holding",
+   "ort": "60 Frankfurt am Main",
+   "we": 55300,
+   "typ": "kommunal",
+   "sig": 1,
+   "s": "134 neue Wohnungen in Bau/Planung"
+  },
+  {
+   "n": "Nassauische Heimstätte | Wohnstadt",
+   "ort": "60 Frankfurt / 34 Kassel",
+   "we": 61000,
+   "typ": "Land",
+   "sig": 0,
+   "s": ""
+  },
+  {
+   "n": "GWH Wohnungsgesellschaft Hessen",
+   "ort": "60 Frankfurt am Main",
+   "we": 52000,
+   "typ": "Land",
+   "sig": 1,
+   "s": "Zukauf 288 WE (Köln-Lindenthal): Bestand wächst"
+  },
+  {
+   "n": "bauverein AG Darmstadt",
+   "ort": "64 Darmstadt",
+   "we": 18000,
+   "typ": "kommunal",
+   "sig": 0,
+   "s": ""
+  },
+  {
+   "n": "wbg Nürnberg",
+   "ort": "90 Nürnberg",
+   "we": 19500,
+   "typ": "kommunal",
+   "sig": 0,
+   "s": ""
+  },
+  {
+   "n": "GWW Wiesbaden (inkl. GeWeGe)",
+   "ort": "65 Wiesbaden",
+   "we": 13600,
+   "typ": "kommunal",
+   "sig": 1,
+   "s": "168 Personalwohnungen im Bau"
+  },
+  {
+   "n": "KoWo Erfurt",
+   "ort": "99 Erfurt",
+   "we": 12500,
+   "typ": "kommunal",
+   "sig": 0,
+   "s": ""
+  },
+  {
+   "n": "GEWOBAU Erlangen",
+   "ort": "91 Erlangen",
+   "we": 9000,
+   "typ": "kommunal",
+   "sig": 0,
+   "s": ""
+  },
+  {
+   "n": "GWG Kassel",
+   "ort": "34 Kassel",
+   "we": 9000,
+   "typ": "kommunal",
+   "sig": 2,
+   "s": "Ziel klimaneutral 2030 über Fernwärme und Wärmepumpen; Grundstein für 73 geförderte WE (05/2026)"
+  },
+  {
+   "n": "WBG Erfurt eG",
+   "ort": "99 Erfurt",
+   "we": 7600,
+   "typ": "Genossenschaft",
+   "sig": 0,
+   "s": ""
+  },
+  {
+   "n": "WBG Einheit Erfurt eG",
+   "ort": "99 Erfurt",
+   "we": 7300,
+   "typ": "Genossenschaft",
+   "sig": 0,
+   "s": ""
+  },
+  {
+   "n": "Wohnbau Gießen",
+   "ort": "35 Gießen",
+   "we": 7150,
+   "typ": "kommunal",
+   "sig": 1,
+   "s": "100 neue Wohnungen (2024), Bestand wächst"
+  },
+  {
+   "n": "Weimarer Wohnstätte",
+   "ort": "99 Weimar",
+   "we": 6400,
+   "typ": "kommunal",
+   "sig": 0,
+   "s": ""
+  },
+  {
+   "n": "GBO Offenbach",
+   "ort": "63 Offenbach am Main",
+   "we": 5000,
+   "typ": "kommunal",
+   "sig": 0,
+   "s": ""
+  },
+  {
+   "n": "VBS eG Frankfurt",
+   "ort": "60 Frankfurt am Main",
+   "we": 4389,
+   "typ": "Genossenschaft",
+   "sig": 0,
+   "s": ""
+  },
+  {
+   "n": "Baugesellschaft Hanau",
+   "ort": "63 Hanau",
+   "we": 4200,
+   "typ": "kommunal",
+   "sig": 0,
+   "s": ""
+  },
+  {
+   "n": "Joseph-Stiftung",
+   "ort": "96 Bamberg",
+   "we": 5570,
+   "typ": "kirchlich",
+   "sig": 0,
+   "s": ""
+  },
+  {
+   "n": "Stadtbau Bamberg",
+   "ort": "96 Bamberg",
+   "we": 4000,
+   "typ": "kommunal",
+   "sig": 0,
+   "s": ""
+  },
+  {
+   "n": "Vereinigte Wohnstätten 1889 eG",
+   "ort": "34 Kassel",
+   "we": 4000,
+   "typ": "Genossenschaft",
+   "sig": 0,
+   "s": ""
+  },
+  {
+   "n": "GEWOG Bayreuth",
+   "ort": "95 Bayreuth",
+   "we": 3900,
+   "typ": "kommunal",
+   "sig": 0,
+   "s": ""
+  },
+  {
+   "n": "Stadtbau Aschaffenburg",
+   "ort": "63 Aschaffenburg",
+   "we": 3200,
+   "typ": "kommunal",
+   "sig": 0,
+   "s": ""
+  },
+  {
+   "n": "GeWoBau Marburg",
+   "ort": "35 Marburg",
+   "we": 2750,
+   "typ": "kommunal",
+   "sig": 0,
+   "s": ""
+  },
+  {
+   "n": "WBG Fürth",
+   "ort": "90 Fürth",
+   "we": 1869,
+   "typ": "kommunal",
+   "sig": 0,
+   "s": ""
+  },
+  {
+   "n": "Stadtbau Würzburg",
+   "ort": "97 Würzburg",
+   "we": 0,
+   "typ": "kommunal",
+   "sig": 2,
+   "s": "Partner der Initiative Wohnen 2050 (Klimapfad, Wärmewende im Bestand)"
+  },
+  {
+   "n": "SWG Schweinfurt",
+   "ort": "97 Schweinfurt",
+   "we": 0,
+   "typ": "kommunal",
+   "sig": 1,
+   "s": "Programm 500 Sozialwohnungen bis 2026"
+  },
+  {
+   "n": "GeWo Suhl",
+   "ort": "98 Suhl",
+   "we": 0,
+   "typ": "kommunal",
+   "sig": 0,
+   "s": ""
+  }
+ ]
+}
