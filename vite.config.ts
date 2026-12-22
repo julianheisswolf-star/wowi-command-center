@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
-import { defineConfig, type Plugin } from 'vite';
+import type { Plugin } from 'vite';
 import { viteSingleFile } from 'vite-plugin-singlefile';
+import { configDefaults, defineConfig } from 'vitest/config';
 
 /**
  * Bettet src/data/markt.json als <script type="application/json" id="markt-data"> ein.
@@ -15,4 +16,4 @@ const marktDaten = (): Plugin => ({
 });
 
 // Ein einziges HTML ohne externe Dateien: läuft als claude.ai-Artifact, lokal oder auf jedem Webspace.
-export default defineConfig({ plugins: [marktDaten(), viteSingleFile()], build: { outDir: 'dist' } });
+export default defineConfig({ plugins: [marktDaten(), viteSingleFile()], build: { outDir: 'dist' }, test: { exclude: [...configDefaults.exclude, 'apps/**'] } });
