@@ -4,6 +4,9 @@ Einseitiges Vertriebs-Cockpit für Julian Heißwolf (wowi energy solutions gmbh,
 Alles auf einem Monitor, ohne Scrollen: Uhr, Kalender, Aufgaben, Posteingang, Sales Circle mit den Top 20,
 Sales Funnel, Einwandbehandlung und Gehalt & Provision mit Netto-Auszahlung.
 
+Auf dem Handy (bis 760 px Breite oder 500 px Höhe) zeigt dieselbe Seite eine App-Ansicht mit Tab-Leiste:
+Heute, Top 20, Einwände (mit Stichwortsuche), Gehalt, Mehr.
+
 ## Schnellstart
 
 ```bash
@@ -20,6 +23,8 @@ npm run build    # dist/index.html: eine einzige Datei, läuft als claude.ai-Art
 | `src/lib/lohnsteuer.ts` | Lohnsteuer, Soli, Kirchensteuer nach BMF-Programmablaufplan 2026, Sozialabgaben. Gegen die amtliche Prüftabelle getestet. |
 | `src/lib/gehalt.ts` | Fixgehalt mit Probezeit, Provisionsstufen 6/7/8 %, Einmalauszahlung im Folgemonat, Monatsabrechnung. |
 | `src/lib/ranking.ts` | Bewertung und Top 20 (Größe, Beschaffungsweg, aktuelles Signal). |
+| `src/lib/abgleich.ts` | Abgleich Handy/PC: je Datensatz gewinnt die jüngste Änderung, Gelöschtes bleibt gelöscht. |
+| `src/wolke.ts` | Anbindung an den privaten Speicher des Artifacts (`data/users/<id>`), mit Wiederholung bei Fehlern. |
 | `src/data/markt.json` | Stammliste der Wohnungsunternehmen. Wird im Build als `<script id="markt-data">` eingebettet. |
 | `src/data/einwaende.json` | 26 Einwände aus der Wissensbasis v0.1 (Entwurf, nicht freigegeben). |
 | `src/main.ts` | UI-Schicht (aus dem Prototyp übernommen, noch untypisiert). |
@@ -33,7 +38,9 @@ npm run build    # dist/index.html: eine einzige Datei, läuft als claude.ai-Art
   Jahres-VoC im Folgemonat nachgezahlt.
 - Provision wird als sonstiger Bezug versteuert (Jahreslohnsteuer-Methode, anteilige Beitragsbemessungsgrenze).
 - 2027: Sozialversicherungswerte final, Einkommensteuertarif 2027 noch nicht final, daher Tarif 2026.
-- Einstellungen und Verträge liegen nur im `localStorage` des Browsers.
+- Aufgaben, Verträge und Einstellungen liegen im `localStorage` und, im Artifact, im privaten Speicher des Nutzers.
+  Außerhalb von claude.ai gibt es keinen Abgleich zwischen Geräten.
+- Das Artifact muss `db`, `user` und `ui` deklarieren. Die App braucht eine Internetverbindung.
 
 ## Tägliches Update
 

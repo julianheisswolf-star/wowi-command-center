@@ -1,5 +1,5 @@
 {
- "stand": "2026-12-15",
+ "stand": "2026-12-22",
  "quelle": "Web-Recherche (öffentliche Unternehmensangaben, Presse)",
  "firmen": [
   {
@@ -7,16 +7,16 @@
    "ort": "60 Frankfurt am Main",
    "we": 55300,
    "typ": "kommunal",
-   "sig": 1,
-   "s": "134 neue Wohnungen in Bau/Planung"
+   "sig": 2,
+   "s": "Rechenzentrums-Abwärme für rund 1.100 Wohnungen der Friedrich-Ebert-Siedlung ab Herbst 2027, Ersatz der Gasheizungen, mit Mainova und Telehouse (Meldung 11.11.2026); neue Geschäftsführung mit Norman Diehl und Armin Niedenthal ab 01.01.2027"
   },
   {
    "n": "Nassauische Heimstätte | Wohnstadt",
    "ort": "60 Frankfurt / 34 Kassel",
    "we": 61000,
    "typ": "Land",
-   "sig": 0,
-   "s": ""
+   "sig": 1,
+   "s": "Groß-Wärmepumpenanlage für 206 Wohnungen im Quartier Am Michelsee, Offenbach (Meldung 06.08.2026); Leitender Geschäftsführer Dr. Thomas Hain geht Anfang April 2027 in den Ruhestand"
   },
   {
    "n": "GWH Wohnungsgesellschaft Hessen",
@@ -24,31 +24,31 @@
    "we": 52000,
    "typ": "Land",
    "sig": 1,
-   "s": "Zukauf 288 WE (Köln-Lindenthal): Bestand wächst"
+   "s": "Projektauftakt Jordan-Areal Kassel: 219 Mietwohnungen, davon 217 gefördert, Baubeginn Anfang 2027 (Meldung 14.12.2026)"
   },
   {
    "n": "bauverein AG Darmstadt",
    "ort": "64 Darmstadt",
    "we": 18000,
    "typ": "kommunal",
-   "sig": 0,
-   "s": ""
+   "sig": 1,
+   "s": "Vorstandswechsel: Armin Niedenthal geht zum Jahresende, Sybille Wegerich führt ab 01.01.2027 allein, Nachfolge wird gesucht (Meldung 10.12.2026)"
   },
   {
    "n": "wbg Nürnberg",
    "ort": "90 Nürnberg",
    "we": 19500,
    "typ": "kommunal",
-   "sig": 0,
-   "s": ""
+   "sig": 1,
+   "s": "Umbau der Seniorenwohnanlage St. Johannis zu einem Quartier mit rund 130 Wohnungen geplant (Meldung 14.12.2026)"
   },
   {
    "n": "GWW Wiesbaden (inkl. GeWeGe)",
    "ort": "65 Wiesbaden",
    "we": 13600,
    "typ": "kommunal",
-   "sig": 1,
-   "s": "168 Personalwohnungen im Bau"
+   "sig": 2,
+   "s": "Vollelektrischer Neubau Bahnstraße 20–22 Erbenheim: 33 geförderte WE + Kita, PV 194,9 kWp mit 192-kWh-Speicher, Infrarotheizung, Kita-Wärmepumpe (Meldung 17.11.2026); zudem 168 Personalwohnungen im Bau"
   },
   {
    "n": "KoWo Erfurt",
@@ -71,7 +71,7 @@
    "ort": "34 Kassel",
    "we": 9000,
    "typ": "kommunal",
-   "sig": 2,
+   "sig": 0,
    "s": "Ziel klimaneutral 2030 über Fernwärme und Wärmepumpen; Grundstein für 73 geförderte WE (05/2026)"
   },
   {
@@ -95,7 +95,7 @@
    "ort": "35 Gießen",
    "we": 7150,
    "typ": "kommunal",
-   "sig": 1,
+   "sig": 0,
    "s": "100 neue Wohnungen (2024), Bestand wächst"
   },
   {

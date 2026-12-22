@@ -4,6 +4,8 @@ import einwaende from './data/einwaende.json';
 import { top20, RINGE } from './lib/ranking';
 import { parFor } from './lib/lohnsteuer';
 import { abrechnungMonat, anspruch, fixFuer, nettoZusatz, provisionFuer, satz, vocJahr } from './lib/gehalt';
+import { ausBestand, migrieren, zuBestand } from './lib/abgleich';
+import { wolke } from './wolke';
 
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -16,7 +18,14 @@ const today = () => iso(new Date());
 const addD = (n) => { const d = new Date(); d.setDate(d.getDate() + n); return iso(d); };
 const wday = (n) => { const d = new Date(); let k = n; while (k > 0) { d.setDate(d.getDate() + 1); if (d.getDay() % 6) k--; } while (k < 0) { d.setDate(d.getDate() - 1); if (d.getDay() % 6) k++; } return iso(d); };
 const addM = (m) => { const d = new Date(); d.setMonth(d.getMonth() + m); return iso(d); };
-let tt; const toast = (m) => { const t = $('toast'); t.textContent = m; t.classList.add('on'); clearTimeout(tt); tt = setTimeout(() => t.classList.remove('on'), 2400); };
+let tt; const toast = (m, zurueck) => {
+  const t = $('toast'); t.textContent = m; t.classList.add('on'); t.classList.toggle('akt', !!zurueck);
+  if (zurueck) { const b = document.createElement('button'); b.type = 'button'; b.className = 'linkb'; b.textContent = 'Rückgängig'; b.onclick = () => { zurueck(); t.classList.remove('on', 'akt'); }; t.append(' ', b); }
+  clearTimeout(tt); tt = setTimeout(() => t.classList.remove('on', 'akt'), zurueck ? 5000 : 2400);
+};
+// Handy-Ansicht: gleiche Seite, aber Tab-Leiste statt Leitstand (Grenze wie in styles.css)
+const handyMQ = matchMedia('(max-width:760px),(max-height:500px)');
+const handy = () => handyMQ.matches;
 
 /* ---------- Beispieldaten ---------- */
 // Laufzeit-Daten aus dem eingebetteten JSON (wird täglich ersetzt), sonst Stand zum Build
@@ -52,7 +61,12 @@ const seedTasks = () => [
 let S;
 try { S = JSON.parse(localStorage.getItem(KEY)); } catch (e) { S = null; }
 if (!S || !Array.isArray(S.tasks)) S = { tasks: seedTasks() };
-const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
+migrieren(S);
+const merken = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
+let cloud;
+const save = () => { merken(); cloud?.senden(); };
+const neu = (o) => Object.assign(o, { u: Date.now() });   // Zeitstempel für den Abgleich
+const aufgabe = (t, p, d = today()) => { S.tasks.push(neu({ id: Date.now(), t, d, p, x: false })); save(); renderTasks(); };
 const APPTS = [
   { d: today(), t: '10:00', ti: 'Bestandsanalyse vor Ort', c: 'Rhön-Wohnbau eG' },
   { d: today(), t: '14:30', ti: 'Telefon: Angebot nachfassen', c: 'Main-Taunus Immobilien AG' },
@@ -73,13 +87,13 @@ function tick() {
   $('date').textContent = d.toLocaleDateString('de-DE', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }) + ' · KW ' + kw(d);
   const m = d.getHours() + ':' + d.getMinutes(); if (m !== lastMin) { lastMin = m; renderAppts(); }
 }
-const openT = () => S.tasks.filter((t) => !t.x);
+const openT = () => S.tasks.filter((t) => !t.x && !t.del);
 function renderTicker() {
   const ot = openT(); const over = ot.filter((t) => t.d < today()).length; const ap = APPTS.filter((a) => a.d === today()).length;
   const weSum = CO.reduce((a, c) => a + (c.we || 0), 0);
   $('ticker').innerHTML = [
     ['Termine heute', ap, ''], ['Offene Aufgaben', ot.length + (over ? ' · ' + over + '!' : ''), over ? 'o' : ''],
-    ['Top 20 · WE', Math.round(weSum / 1000) + ' Tsd.', 'o'], ['Strom Cal-27', '145,25', ''], ['TTF', '80,20', '']
+    ['Top 20 · WE', Math.round(weSum / 1000) + ' Tsd.', 'o'], ['Strom Cal-27 (Beispiel)', '145,25', ''], ['TTF (Beispiel)', '80,20', '']
   ].map(([l, v, c]) => `<span class="chip ${c}">${l}<b class="num">${esc(v)}</b></span>`).join('');
 }
 
@@ -87,16 +101,21 @@ function renderTicker() {
 let tf = 'open';
 function renderTasks() {
   const po = { hoch: 0, mittel: 1, niedrig: 2 };
-  const list = S.tasks.filter((t) => tf === 'done' ? t.x : !t.x).sort((a, b) => a.d.localeCompare(b.d) || po[a.p] - po[b.p]);
+  const list = S.tasks.filter((t) => !t.del && (tf === 'done' ? t.x : !t.x)).sort((a, b) => a.d.localeCompare(b.d) || po[a.p] - po[b.p]);
   $('tasks').innerHTML = list.length ? list.map((t) => {
     const over = !t.x && t.d < today(); const td = t.d === today();
-    return `<div class="task ${t.x ? 'done' : ''}"><span class="pr ${t.p}" title="Priorität ${t.p}"></span><input type="checkbox" data-id="${t.id}" ${t.x ? 'checked' : ''} aria-label="erledigt"><span class="t" title="${esc(t.t)}">${esc(t.t)}</span><span class="due ${over ? 'over' : ''}">${over ? 'überfällig' : td ? 'heute' : de(t.d).slice(0, 6)}</span></div>`;
+    return `<div class="task ${t.x ? 'done' : ''}"><span class="pr ${t.p}" title="Priorität ${t.p}"></span><input type="checkbox" data-id="${t.id}" ${t.x ? 'checked' : ''} aria-label="erledigt"><span class="t" title="${esc(t.t)}">${esc(t.t)}</span><span class="due ${over ? 'over' : ''}">${over ? 'überfällig' : td ? 'heute' : de(t.d).slice(0, 6)}</span><button type="button" class="weg" data-weg="${t.id}" aria-label="Aufgabe löschen: ${esc(t.t)}">×</button></div>`;
   }).join('') : `<div class="due" style="padding:.5rem">${tf === 'done' ? 'Noch nichts erledigt.' : 'Alles erledigt.'}</div>`;
   renderTicker();
 }
-$('tasks').addEventListener('change', (e) => { const t = S.tasks.find((x) => x.id == e.target.dataset.id); if (!t) return; t.x = e.target.checked; save(); renderTasks(); if (t.x) toast('Erledigt: ' + t.t); });
+$('tasks').addEventListener('change', (e) => { const t = S.tasks.find((x) => x.id == e.target.dataset.id); if (!t) return; t.x = e.target.checked; neu(t); save(); renderTasks(); if (t.x) toast('Erledigt: ' + t.t); });
+$('tasks').addEventListener('click', (e) => {
+  const b = e.target.closest('[data-weg]'); if (!b) return; const id = b.dataset.weg;
+  const setze = (del) => { const t = S.tasks.find((x) => x.id == id); if (!t) return; t.del = del; neu(t); save(); renderTasks(); };
+  setze(true); toast('Aufgabe gelöscht.', () => setze(false));
+});
 $('tf').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; tf = b.dataset.f; [...$('tf').children].forEach((x) => x.classList.toggle('on', x === b)); renderTasks(); });
-$('taskForm').addEventListener('submit', (e) => { e.preventDefault(); const v = $('taskIn').value.trim(); if (!v) return; S.tasks.push({ id: Date.now(), t: v, d: today(), p: 'mittel', x: false }); $('taskIn').value = ''; save(); renderTasks(); toast('Aufgabe angelegt'); });
+$('taskForm').addEventListener('submit', (e) => { e.preventDefault(); const v = $('taskIn').value.trim(); if (!v) return; aufgabe(v, 'mittel', handy() && $('taskD').value || today()); $('taskIn').value = ''; $('taskD').value = today(); toast('Aufgabe angelegt'); });
 
 /* ---------- Mails ---------- */
 function renderMails() {
@@ -131,27 +150,29 @@ function renderRadar() {
       const r = ring(i); const x = cx + Math.cos(t0) * r, y = cy + Math.sin(t0) * r; const rad = Math.max(R / 22, 5 + Math.sqrt((c.we || 3000) / maxW) * R / 17);
       c.x = x; c.y = y;
       const lbl = c.n.replace(/\s*\(.*\)|\s*\|.*| eG$| AG$| Holding$/g, '').split(' ').slice(0, 2).join(' ');
-      s += `<g class="node ${sel === c.id ? 'sel' : ''}" data-id="${c.id}" tabindex="0" role="button" aria-label="${esc(c.n)}, Score ${c.score}">
+      s += `<g class="node ${sel === c.id ? 'sel' : ''}" data-id="${c.id}" tabindex="0" role="button" aria-label="${esc(c.n)}, Score ${c.score}"><circle cx="${x}" cy="${y}" r="${Math.max(rad, 16)}" fill="transparent"/>
         ${c.hot ? `<circle class="pulse" cx="${x}" cy="${y}" r="${rad}" fill="none" stroke="#F39200"/>` : ''}
         <circle class="c" cx="${x}" cy="${y}" r="${rad}" fill="${c.hot ? '#F39200' : '#2A2A2C'}" fill-opacity="${c.hot ? .9 : 1}" stroke="${c.hot ? '#FFB547' : '#8C8C8A'}" style="${c.hot ? 'filter:drop-shadow(0 0 6px #F39200)' : ''}"/>
-        <text x="${x}" y="${y + Math.max(3, R / 70)}" text-anchor="middle" fill="${c.hot ? '#000' : '#fff'}" font-family="Chakra Petch" font-weight="700" font-size="${Math.max(8, R / 28)}">${c.rank}</text>${c.rank <= 9 ? `<text x="${x}" y="${y + rad + Math.max(10, R / 22)}" text-anchor="middle" fill="${c.hot ? '#FFD39A' : '#CFCFCB'}" font-size="${Math.max(8.5, R / 27)}" font-weight="600">${esc(lbl)}</text>` : ''}<title>${c.rank}. ${esc(c.n)} · Score ${c.score}</title></g>`;
+        <text x="${x}" y="${y + Math.max(3, R / 70)}" text-anchor="middle" fill="${c.hot ? '#000' : '#fff'}" font-family="Chakra Petch" font-weight="700" font-size="${Math.max(handy() ? 11 : 8, R / 28)}">${c.rank}</text>${(handy() ? c.hot || sel === c.id : c.rank <= 9) ? `<text x="${x}" y="${i === 0 && y < cy ? y - rad - 6 : y + rad + Math.max(10, R / 22)}" text-anchor="middle" fill="${c.hot ? '#FFD39A' : '#CFCFCB'}" font-size="${Math.max(handy() ? 12 : 8.5, R / 27)}" font-weight="600">${esc(lbl)}</text>` : ''}<title>${c.rank}. ${esc(c.n)} · Score ${c.score}</title></g>`;
     });
   });
   box.innerHTML = s + '</svg>';
 }
 $('radarSub').textContent = 'Zahl = Rang · Größe = Bestand (WE) · Orange = aktuelles Signal';
-function pick(id) { sel = id; renderRadar(); renderPrio(); }
-$('radar').addEventListener('click', (e) => { const g = e.target.closest('.node'); if (g) pick(g.dataset.id); });
-$('radar').addEventListener('keydown', (e) => { const g = e.target.closest('.node'); if (g && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); pick(g.dataset.id); } });
+function pick(id, zeigen) { sel = id; renderRadar(); renderPrio(); if (zeigen && handy()) document.querySelector('.pc.sel')?.scrollIntoView({ block: 'center', behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' }); }
+$('radar').addEventListener('click', (e) => { const g = e.target.closest('.node'); if (g) pick(g.dataset.id, true); });
+$('radar').addEventListener('keydown', (e) => { const g = e.target.closest('.node'); if (g && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); pick(g.dataset.id, true); } });
 const weTxt = (c) => c.we ? c.we.toLocaleString('de-DE') + ' WE' : 'WE unbekannt';
 function renderPrio() {
   const t = top(); if (!sel) sel = t[0].id;
-  $('prio').innerHTML = t.slice(0, 4).map((c, i) => `<button type="button" class="pc ${sel === c.id ? 'sel' : ''}" data-id="${c.id}"><div class="n"><span>${i + 1}. ${esc(c.n)}</span><span class="num">${c.score}</span></div><div class="m">${esc(c.ort)} · ${weTxt(c)} · ${esc(c.typ)}</div></button>`).join('');
+  const D = $('detail'); $('prio').after(D);          // vor dem Neuzeichnen aus der Liste holen
+  $('prio').innerHTML = t.slice(0, handy() ? 20 : 4).map((c, i) => `<button type="button" class="pc ${sel === c.id ? 'sel' : ''}" data-id="${c.id}"><div class="n"><span>${i + 1}. ${esc(c.n)}</span><span class="num">${c.score}</span></div><div class="m">${esc(c.ort)} · ${weTxt(c)} · ${esc(c.typ)}</div></button>`).join('');
   const c = CO.find((x) => x.id === sel);
   $('detail').innerHTML = `<b class="big">${esc(c.n)}</b><div class="kv"><span>Region</span><span>${esc(c.ort)}</span><span>Bestand</span><span>${weTxt(c)}</span><span>Träger</span><span>${esc(c.typ)}${c.typ === 'Genossenschaft' || c.typ === 'kirchlich' ? '' : ' · Vergaberecht prüfen'}</span><span>Signal</span><span style="color:${c.hot ? '#FFB547' : '#9A9A98'}">${esc(c.s || 'kein aktuelles Signal')}</span><span>Score</span><span>${c.score} / 100 · Rang ${c.rank}</span></div><div>▸ ${esc(c.next)}</div><div style="margin-top:.45rem;display:flex;gap:.4rem;align-items:center"><button type="button" class="btn" id="mkTask">Als Aufgabe</button><a class="linkb" href="https://www.google.com/search?q=${encodeURIComponent(c.n)}" target="_blank" rel="noopener">Recherche öffnen</a></div>`;
+  if (handy()) document.querySelector('.pc.sel')?.after(D);   // Handy: Details direkt unter der Firma
 }
 $('prio').addEventListener('click', (e) => { const b = e.target.closest('.pc'); if (b) pick(b.dataset.id); });
-$('detail').addEventListener('click', (e) => { if (e.target.id !== 'mkTask') return; const c = CO.find((x) => x.id === sel); S.tasks.push({ id: Date.now(), t: `${c.n}: ${c.next}`, d: today(), p: c.hot ? 'hoch' : 'mittel', x: false }); save(); renderTasks(); toast('Aufgabe angelegt: ' + c.n); });
+$('detail').addEventListener('click', (e) => { if (e.target.id !== 'mkTask') return; const c = CO.find((x) => x.id === sel); aufgabe(`${c.n}: ${c.next}`, c.hot ? 'hoch' : 'mittel'); toast('Aufgabe angelegt: ' + c.n); });
 
 /* ---------- Funnel ---------- */
 function renderFunnel() {
@@ -164,12 +185,18 @@ function renderFunnel() {
 let oCat = 'A', oSel = 'A1';
 function renderObj() {
   $('ocats').innerHTML = Object.entries(OBJ_CAT).map(([k, l]) => `<button type="button" data-c="${k}" class="${k === oCat ? 'on' : ''}" title="${esc(l)}">${k} ${esc(l)}</button>`).join('');
-  const list = OBJ.filter((o) => o.id[0] === oCat);
+  const q = handy() ? $('oQ').value.trim().toLowerCase() : '';
+  $('ocats').hidden = !!q;
+  const list = q ? OBJ.filter((o) => [o.q, o.a, o.f, o.w].join(' ').toLowerCase().includes(q)) : OBJ.filter((o) => o.id[0] === oCat);
+  const A = $('ans'); $('objs').after(A); A.hidden = !list.length;
+  if (!list.length) { $('objs').innerHTML = '<div class="due">Kein Einwand gefunden. Anderes Stichwort versuchen.</div>'; return; }
   if (!list.some((o) => o.id === oSel)) oSel = list[0].id;
   $('objs').innerHTML = list.map((o) => `<button type="button" class="oi ${o.id === oSel ? 'sel' : ''}" data-i="${o.id}"><span class="id">${o.id}</span><span class="q" title="${esc(o.q)}">„${esc(o.q)}“</span></button>`).join('');
   const o = OBJ.find((x) => x.id === oSel);
   $('ans').innerHTML = `${esc(o.a)}<br><em>Rückfrage:</em> ${esc(o.f)}<span class="hi">Dahinter: ${esc(o.w)}${o.h ? ' · Offen: ' + esc(o.h) : ''}</span>`;
+  if (handy()) document.querySelector('.oi.sel')?.after(A);   // Handy: Antwort direkt unter dem Einwand
 }
+$('oQ').addEventListener('input', renderObj);
 $('ocats').addEventListener('click', (e) => { const b = e.target.closest('button[data-c]'); if (b) { oCat = b.dataset.c; renderObj(); } });
 $('objs').addEventListener('click', (e) => { const b = e.target.closest('.oi'); if (b) { oSel = b.dataset.i; renderObj(); } });
 
@@ -196,16 +223,15 @@ $('calPrev').onclick = () => { cm.setMonth(cm.getMonth() - 1); renderCal(); };
 $('calNext').onclick = () => { cm.setMonth(cm.getMonth() + 1); renderCal(); };
 
 /* ---------- Gehalt & Provision: Daten & Anzeige ---------- */
-if (!S.pay) S.pay = { ver: [] };
-if (!S.pay.v2) Object.assign(S.pay, { v2: 1, start: '2026-12-01', kist: 8, kvz: 2.18, zkf: 0.5, kind: true });
 const PY = S.pay;
 const opt = () => ({ kvz: +PY.kvz || 0, zkf: +PY.zkf || 0, kist: +PY.kist || 0, kind: !!PY.kind });
+const vertraege = () => PY.ver.filter((v) => !v.del);
 const mi = (y, m) => y * 12 + m;                       // Monatsindex (m = 0..11)
 const miS = (s) => { const [y, m] = s.split('-').map(Number); return mi(y, m - 1); };
 const miLbl = (k) => new Date(Math.floor(k / 12), k % 12, 1).toLocaleDateString('de-DE', { month: 'short', year: 'numeric' });
 const nowMi = () => { const d = new Date(); return mi(d.getFullYear(), d.getMonth()); };
 let pm = nowMi();
-const E = () => ({ ...opt(), start: PY.start || '', ver: PY.ver });
+const E = () => ({ ...opt(), start: PY.start || '', ver: vertraege() });
 const fixFor = (k) => fixFuer(k, E());
 const provFor = (k) => provisionFuer(k, E());
 const rateFor = satz;
@@ -255,9 +281,9 @@ function renderOv() {
       <p style="color:#9A9A98">Rechenweg: Lohnsteuer nach BMF-Programmablaufplan 2026 (gegen die amtliche Prüftabelle getestet). Fixgehalt als laufender Bezug, Provision als sonstiger Bezug (Jahreslohnsteuer-Methode, anteilige Beitragsbemessungsgrenze). Kirchensteuer und Soli mit Kinderfreibetrag. Abweichungen zur echten Abrechnung entstehen durch Rundung, Sachbezüge (z. B. Dienstwagen), Freibeträge in den ELStAM und die tatsächliche Krankenkasse.</p>`;
   } else if (ovT === 'ver') {
     h = `<p>Abgeschlossene oder prolongierte Verträge. Die Provision für die ganze Laufzeit wird im Folgemonat des Abschlusses komplett ausgezahlt. Satz: bis 1 Mio. € Jahres-VoC 6 %, ab 1.000.001 € 7 %, ab 1.500.001 € 8 % auf den gesamten Jahres-VoC; der Aufschlag wird beim Überschreiten nachgezahlt (Annahme). Der Abschlussmonat bestimmt das Jahr.</p>
-      <table><tr><th>Kunde</th><th class="r">VoC</th><th class="r">Laufzeit</th><th class="r">Abschluss</th><th class="r">Provision 6 %</th><th></th></tr>
-      ${PY.ver.length ? PY.ver.map((v, i) => `<tr><td>${esc(v.k)}</td><td class="r">${eur(v.voc)}</td><td class="r">${v.lz} Mon.</td><td class="r">${esc(v.ab)}</td><td class="r">${eur(v.voc * 0.06)}</td><td class="r"><button type="button" class="btn g" data-del="${i}">Löschen</button></td></tr>`).join('') : '<tr><td colspan="6" style="color:#9A9A98">Noch keine Verträge erfasst. Netto zeigt aktuell nur das Fixgehalt.</td></tr>'}</table>
-      <form id="verF" class="fm" style="margin-top:.8rem"><label>Kunde<input name="k" required></label><label>VoC in €<input name="voc" type="number" min="1" step="1" required></label><label>Laufzeit in Monaten<input name="lz" type="number" min="1" max="120" value="36" required></label><label>Abschlussmonat<input name="ab" type="month" required value="${new Date().toISOString().slice(0, 7)}"></label><label>&nbsp;<button class="btn" type="submit">Vertrag hinzufügen</button></label></form>`;
+      <table class="stapel"><tr><th>Kunde</th><th class="r">VoC</th><th class="r">Laufzeit</th><th class="r">Abschluss</th><th class="r">Provision 6 %</th><th></th></tr>
+      ${vertraege().length ? vertraege().map((v) => `<tr><td>${esc(v.k)}</td><td class="r" data-l="VoC">${eur(v.voc)}</td><td class="r" data-l="Laufzeit">${v.lz} Mon.</td><td class="r" data-l="Abschluss">${esc(v.ab)}</td><td class="r" data-l="Provision 6 %">${eur(v.voc * 0.06)}</td><td class="r"><button type="button" class="btn g" data-del="${esc(v.id)}">Löschen</button></td></tr>`).join('') : '<tr><td colspan="6" style="color:#9A9A98">Noch keine Verträge erfasst. Netto zeigt aktuell nur das Fixgehalt.</td></tr>'}</table>
+      <form id="verF" class="fm" style="margin-top:.8rem"><label>Kunde<input name="k" required></label><label>VoC in €<input name="voc" type="number" min="1" step="1" required></label><label>Laufzeit in Monaten<input name="lz" type="number" min="1" max="120" value="36" required></label><label>Abschlussmonat<input name="ab" type="month" required value="${today().slice(0, 7)}"></label><label>&nbsp;<button class="btn" type="submit">Vertrag hinzufügen</button></label></form>`;
   } else if (ovT === 'ein') {
     h = `<form id="einF" class="fm"><label>Eintrittsdatum (Probezeit 6 Monate)<input name="start" type="date" value="${esc(PY.start)}"></label>
       <label>Kirchensteuer<select name="kist"><option value="9" ${PY.kist == 9 ? 'selected' : ''}>9 % (Hessen, Thüringen)</option><option value="8" ${PY.kist == 8 ? 'selected' : ''}>8 % (Bayern)</option><option value="0" ${PY.kist == 0 ? 'selected' : ''}>keine</option></select></label>
@@ -265,7 +291,7 @@ function renderOv() {
       <label>Kinderfreibeträge (ELStAM)<input name="zkf" type="number" step="0.5" min="0" max="6" value="${PY.zkf}"></label>
       <label>Elterneigenschaft Pflegeversicherung<select name="kind"><option value="1" ${PY.kind ? 'selected' : ''}>Kind vorhanden</option><option value="0" ${PY.kind ? '' : 'selected'}>kinderlos</option></select></label>
       <label>&nbsp;<button class="btn" type="submit">Speichern</button></label></form>
-      <p style="color:#9A9A98">Fest hinterlegt: Steuerklasse IV, verheiratet, gesetzlich versichert (BKK firmus 2,18 %), Fixgehalt 4.000 € bis Ende Probezeit, danach 4.500 € brutto. Werte bleiben nur in diesem Browser gespeichert.</p>`;
+      <p style="color:#9A9A98">Fest hinterlegt: Steuerklasse IV, verheiratet, gesetzlich versichert (BKK firmus 2,18 %), Fixgehalt 4.000 € bis Ende Probezeit, danach 4.500 € brutto. Werte liegen in diesem Browser und in deinem privaten Speicher dieses Artifacts, damit Handy und PC dasselbe zeigen.</p>`;
   } else {
     h = `<p><b>Anlage 1 in Kurzform</b></p><ul>
       <li>Provision auf den VoC (Deckungsbeitrag bzw. Honorar abzüglich externer Kosten über die Vertragslaufzeit), für Neukunden und Prolongationen: bis 1 Mio. € 6 %, ab 1.000.001 € 7 %, ab 1.500.001 € 8 %, jeweils auf den <b>gesamten</b> Jahres-VoC. Jedes Jahr startet bei 0 €.</li>
@@ -290,16 +316,43 @@ $('ovX').onclick = closeOv;
 $('ov').addEventListener('click', (e) => { if (e.target.id === 'ov') closeOv(); });
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeOv(); });
 $('ovTabs').addEventListener('click', (e) => { const b = e.target.closest('button[data-t]'); if (b) { ovT = b.dataset.t; renderOv(); } });
-$('ovB').addEventListener('click', (e) => { const b = e.target.closest('[data-del]'); if (b) { PY.ver.splice(+b.dataset.del, 1); save(); renderOv(); renderProv(); } });
+$('ovB').addEventListener('click', (e) => { const b = e.target.closest('[data-del]'); if (!b) return; const id = b.dataset.del;
+  const setze = (del) => { const v = PY.ver.find((x) => String(x.id) === id); if (!v) return; v.del = del; neu(v); save(); renderOv(); renderProv(); };
+  setze(true); toast('Vertrag gelöscht.', () => setze(false)); });
 $('ovB').addEventListener('submit', (e) => {
   e.preventDefault(); const f = new FormData(e.target);
-  if (e.target.id === 'verF') { PY.ver.push({ k: f.get('k').trim(), voc: +f.get('voc'), lz: +f.get('lz'), ab: f.get('ab') }); toast('Vertrag gespeichert'); }
-  else { PY.start = f.get('start') || ''; PY.kist = +f.get('kist'); PY.kvz = +f.get('kvz'); PY.zkf = +f.get('zkf'); PY.kind = f.get('kind') === '1'; toast('Einstellungen gespeichert'); }
+  if (e.target.id === 'verF') { PY.ver.push(neu({ id: Date.now(), k: f.get('k').trim(), voc: +f.get('voc'), lz: +f.get('lz'), ab: f.get('ab') })); toast('Vertrag gespeichert'); }
+  else { PY.start = f.get('start') || ''; PY.kist = +f.get('kist'); PY.kvz = +f.get('kvz'); PY.zkf = +f.get('zkf'); PY.kind = f.get('kind') === '1'; neu(PY); toast('Einstellungen gespeichert'); }
   save(); renderOv(); renderProv();
 });
+
+/* ---------- Handy: Tab-Leiste ---------- */
+function zeige(v) {
+  document.body.dataset.view = v;
+  document.querySelectorAll('#tabs button').forEach((b) => b.setAttribute('aria-current', b.dataset.v === v ? 'page' : 'false'));
+  scrollTo(0, 0);
+}
+$('tabs').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) zeige(b.dataset.v); });
+$('taskD').value = today();
+handyMQ.addEventListener('change', () => { renderPrio(); renderObj(); renderRadar(); });
+
+/* Nach dem täglichen Update lädt eine offene Seite neu: Tab und angefangene Eingaben behalten */
+const hot = window.claude?.hot;
+hot?.snapshot?.(() => ({ v: document.body.dataset.view, t: $('taskIn').value, w: $('what').value, q: $('oQ').value }));
+const zurueckholen = (d) => { if (!d?.v) return; zeige(d.v); $('taskIn').value = d.t || ''; $('what').value = d.w; $('oQ').value = d.q || ''; renderObj(); renderProv(); };
 
 /* ---------- Start ---------- */
 renderTasks(); renderMails(); renderPrio(); renderFunnel(); renderObj(); renderCal(); renderProv(); tick();
 setInterval(tick, 1000);
 const ro = new ResizeObserver(renderRadar); ro.observe($('radar'));
+if (hot?.ready) hot.ready(zurueckholen); else zurueckholen(hot?.data);
 
+cloud = wolke({
+  lesen: () => zuBestand(S),
+  uebernehmen: (b) => {
+    if (JSON.stringify(b) === JSON.stringify(zuBestand(S))) return;
+    ausBestand(S, b); merken(); renderTasks(); renderProv();
+    if ($('ov').classList.contains('on') && !$('ovB').contains(document.activeElement)) renderOv();
+  },
+  status: (t) => { $('sync').textContent = t; },
+});
