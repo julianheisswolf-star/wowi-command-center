@@ -1,0 +1,38 @@
+{
+  "expo": {
+    "name": "WOWI SALES",
+    "slug": "wowi-sales",
+    "version": "1.0.0",
+    "scheme": "wowisales",
+    "orientation": "portrait",
+    "userInterfaceStyle": "automatic",
+    "icon": "./assets/icon.png",
+    "backgroundColor": "#000000",
+    "ios": {
+      "bundleIdentifier": "eu.wowienergy.sales",
+      "supportsTablet": false,
+      "config": { "usesNonExemptEncryption": false },
+      "infoPlist": {
+        "CFBundleDevelopmentRegion": "de",
+        "CFBundleLocalizations": ["de"],
+        "LSApplicationQueriesSchemes": ["ms-outlook", "msteams"]
+      }
+    },
+    "android": { "package": "eu.wowienergy.sales" },
+    "web": { "bundler": "metro", "output": "single", "backgroundColor": "#000000", "name": "WOWI SALES", "lang": "de" },
+    "plugins": [
+      ["expo-router", { "asyncRoutes": { "web": false, "default": false } }],
+      ["expo-splash-screen", { "backgroundColor": "#000000", "image": "./assets/icon.png", "imageWidth": 120 }],
+      ["expo-calendar", { "calendarPermission": "WOWI SALES zeigt deine Termine und trägt neue nur nach deiner Bestätigung ein.", "remindersPermission": false }],
+      ["expo-local-authentication", { "faceIDPermission": "Face ID schützt deine Umsatz- und Provisionsdaten." }],
+      ["expo-audio", { "microphonePermission": "Für Sprachmemos nach Kundengesprächen." }],
+      ["expo-camera", { "cameraPermission": "Zum Scannen von Dokumenten.", "recordAudioAndroid": false }],
+      ["expo-image-picker", { "photosPermission": "Für dein Profilbild.", "cameraPermission": false, "microphonePermission": false }],
+      "expo-secure-store",
+      "expo-notifications",
+      "expo-web-browser",
+      "@react-native-community/datetimepicker"
+    ],
+    "experiments": { "typedRoutes": true, "reactCompiler": false }
+  }
+}
