@@ -18,7 +18,7 @@ describe('Abgleich Handy/PC', () => {
   it('übernimmt Daten aus v1.0: Verträge und eigene Aufgaben ja, Beispiele und Vorgaben nein', () => {
     const z = migrieren({ tasks: [{ id: 1, x: false }, { id: 2, x: true }, { id: 1766000000000, x: false }],
       pay: { v2: 1, start: '2026-12-01', kist: 8, kvz: 2.18, zkf: 0.5, kind: true, ver: [{ k: 'A', voc: 100, lz: 12, ab: '2026-12' }] } });
-    expect(abgleichen(zuBestand(z), {}).hochladen.sort()).toEqual(['task-1766000000000', 'task-2', 'ver-alt0-2026-12-100']);
+    expect(abgleichen(zuBestand(z), {}).hochladen.sort()).toEqual(['task-1766000000000', 'ver-alt0-2026-12-100']);
   });
   it('Hin- und Rückweg verliert nichts und behält das pay-Objekt', () => {
     const z = migrieren({ tasks: [{ id: 8, x: false, t: 'T' }], pay: { ver: [{ k: 'A', voc: 1, lz: 1, ab: '2026-12' }] } });

@@ -1,7 +1,7 @@
 /**
  * Abgleich zwischen Handy und PC: ein Datensatz je Aufgabe, Vertrag und Gehaltseinstellung.
  * Je Datensatz gewinnt die jüngste Änderung (u = Zeitstempel in ms). u = 0 heißt „nie angefasst“
- * (Beispielaufgaben, Vorgabewerte) und wird nicht hochgeladen. Gelöschtes bleibt als del = true erhalten,
+ * (Vorgabewerte) und wird nicht hochgeladen. Gelöschtes bleibt als del = true erhalten,
  * damit ein zweites Gerät es nicht wieder anlegt.
  */
 export interface Satz { u: number; del?: boolean; [feld: string]: unknown }
@@ -31,10 +31,13 @@ export function zuBestand(z: Zustand): Bestand {
   return b;
 }
 
+/** Die Startliste aus v1.0 (IDs 1 bis 7) waren erfundene Beispielkunden und wird überall ausgeblendet. */
+const echt = (t: { id: number | string }) => +t.id > 7;
+
 /** Schreibt den Bestand in den Zustand zurück, ohne das pay-Objekt auszutauschen (die Oberfläche hält darauf Referenzen). */
 export function ausBestand(z: Zustand, b: Bestand): void {
   const liste = (p: string) => Object.keys(b).filter((k) => k.startsWith(p)).map((k) => ({ ...b[k] }) as Satz & { id: number });
-  z.tasks = liste('task-');
+  z.tasks = liste('task-').filter(echt);
   if (b.pay) Object.assign(z.pay, b.pay);
   z.pay.ver = liste('ver-');
 }
@@ -43,7 +46,8 @@ const VORGABE = { start: '2026-12-01', kist: 8, kvz: 2.18, zkf: 0.5, kind: true 
 
 /** Hebt Daten aus v1.0 (ohne Zeitstempel und Vertrags-IDs) an. Eigene Eingaben bekommen u = 1, Unberührtes u = 0. */
 export function migrieren(z: any): Zustand {
-  z.tasks.forEach((t: any) => { t.u ??= t.id > 7 || t.x ? 1 : 0; });
+  z.tasks = z.tasks.filter(echt);
+  z.tasks.forEach((t: any) => { t.u ??= 1; });
   if (!z.pay) z.pay = { ver: [] };
   if (!z.pay.v2) Object.assign(z.pay, { v2: 1, ...VORGABE });
   z.pay.ver.forEach((v: any, i: number) => { v.id ??= `alt${i}-${v.ab}-${v.voc}`; v.u ??= 1; });

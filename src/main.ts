@@ -6,6 +6,7 @@ import { parFor } from './lib/lohnsteuer';
 import { abrechnungMonat, anspruch, fixFuer, nettoZusatz, provisionFuer, satz, vocJahr } from './lib/gehalt';
 import { ausBestand, migrieren, zuBestand } from './lib/abgleich';
 import { wolke } from './wolke';
+import { kalender } from './kalender';
 
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -15,9 +16,6 @@ const pad = (n) => String(n).padStart(2, '0');
 const iso = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 const de = (s) => { const [y, m, d] = s.split('-'); return `${d}.${m}.${y}`; };
 const today = () => iso(new Date());
-const addD = (n) => { const d = new Date(); d.setDate(d.getDate() + n); return iso(d); };
-const wday = (n) => { const d = new Date(); let k = n; while (k > 0) { d.setDate(d.getDate() + 1); if (d.getDay() % 6) k--; } while (k < 0) { d.setDate(d.getDate() - 1); if (d.getDay() % 6) k++; } return iso(d); };
-const addM = (m) => { const d = new Date(); d.setMonth(d.getMonth() + m); return iso(d); };
 let tt; const toast = (m, zurueck) => {
   const t = $('toast'); t.textContent = m; t.classList.add('on'); t.classList.toggle('akt', !!zurueck);
   if (zurueck) { const b = document.createElement('button'); b.type = 'button'; b.className = 'linkb'; b.textContent = 'Rückgängig'; b.onclick = () => { zurueck(); t.classList.remove('on', 'akt'); }; t.append(' ', b); }
@@ -34,49 +32,29 @@ const MARKT = markt;
 const TIERS = RINGE.map((r) => ({ l: r.l }));
 const CO = top20(markt).map((c) => ({ ...c, rank: c.rang, tier: c.ring }));
 
-const FUNNEL = [['Qualifizierte Leads', 28], ['Erstgespräch', 21], ['Bestandsanalyse', 16], ['Angebot', 9], ['Abschluss', 6]];
-
 const OBJ_CAT = einwaende.kategorien;
 const OBJ = einwaende.einwaende;
 
 const MAILS = [
   { f: 'Frau Becker · Rhön-Wohnbau', s: 'Verbrauchsdaten Gas 2025 im Anhang', t: '15:58', tag: 'Rhön-Wohnbau', u: 1 },
   { f: 'Herr Vogt · FrankenEnergie', s: 'Rückfragen zum Vertragsentwurf Messdienst', t: '14:12', tag: 'Verhandlung', u: 1 },
-  { f: 'Marktradar WES', s: 'KW 50: Cal-27 Strom leicht schwächer, TTF stabil', t: '11:30', tag: 'Markt', u: 1 },
   { f: 'Sekretariat Mainfranken Wohnbau', s: 'Terminbestätigung Vorstandspräsentation', t: '09:47', tag: 'Termin', u: 0 },
   { f: 'HubSpot', s: '3 Deals ohne Aktivität seit 14 Tagen', t: '08:05', tag: 'CRM', u: 0 },
   { f: 'Main-Taunus Immobilien', s: 'AW: Angebot Allgemeinstrom', t: 'Gestern', tag: 'Angebot', u: 0 }
 ];
 
 const KEY = 'wowi-command-center-julian-v1';
-const seedTasks = () => [
-  { id: 1, t: 'Follow-up Main-Taunus: offenes Angebot', d: wday(-1), p: 'hoch', x: false },
-  { id: 2, t: 'Bestandsanalyse Rhön-Wohnbau (2.400 WE) abschließen', d: today(), p: 'hoch', x: false },
-  { id: 3, t: 'Werra Wohnungsgesellschaft anrufen: Kündigungsfrist', d: today(), p: 'hoch', x: false },
-  { id: 4, t: 'Vertragsentwurf FrankenEnergie an Rechtsabteilung', d: wday(2), p: 'mittel', x: false },
-  { id: 5, t: 'Präsentation Mainfranken Wohnbau vorbereiten', d: wday(3), p: 'mittel', x: false },
-  { id: 6, t: 'Verbrauchsdaten Nordhessen Wohnen anfordern', d: wday(4), p: 'niedrig', x: false },
-  { id: 7, t: 'Referenzliste Messdienst aktualisieren', d: wday(5), p: 'niedrig', x: false }
-];
 let S;
 try { S = JSON.parse(localStorage.getItem(KEY)); } catch (e) { S = null; }
-if (!S || !Array.isArray(S.tasks)) S = { tasks: seedTasks() };
+if (!S || !Array.isArray(S.tasks)) S = { tasks: [] };
 migrieren(S);
 const merken = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
 let cloud;
 const save = () => { merken(); cloud?.senden(); };
 const neu = (o) => Object.assign(o, { u: Date.now() });   // Zeitstempel für den Abgleich
 const aufgabe = (t, p, d = today()) => { S.tasks.push(neu({ id: Date.now(), t, d, p, x: false })); save(); renderTasks(); };
-const APPTS = [
-  { d: today(), t: '10:00', ti: 'Bestandsanalyse vor Ort', c: 'Rhön-Wohnbau eG' },
-  { d: today(), t: '14:30', ti: 'Telefon: Angebot nachfassen', c: 'Main-Taunus Immobilien AG' },
-  { d: today(), t: '17:00', ti: 'Rückruf Kündigungsfrist', c: 'Werra Wohnungsgesellschaft' },
-  { d: wday(1), t: '09:30', ti: 'Erstgespräch', c: 'Taunus Grundbesitz KG' },
-  { d: wday(2), t: '09:00', ti: 'Vertragsverhandlung Messdienst', c: 'FrankenEnergie Wohnen GmbH' },
-  { d: wday(3), t: '13:00', ti: 'Vorstandspräsentation', c: 'Mainfranken Wohnbau eG' },
-  { d: wday(4), t: '11:00', ti: 'Team-Meeting Vertrieb', c: '' },
-  { d: wday(7), t: '10:00', ti: 'Jahresgespräch', c: 'Thüringer Hausverwaltung GmbH' }
-];
+let APPTS = [];   // echte Termine, kommen aus dem Google Kalender (src/kalender.ts)
+let kalStatus = { text: '' }, kalGeladen = false;
 
 /* ---------- Uhr & Ticker ---------- */
 const kw = (d) => { const t = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate())); const day = t.getUTCDay() || 7; t.setUTCDate(t.getUTCDate() + 4 - day); const y = new Date(Date.UTC(t.getUTCFullYear(), 0, 1)); return Math.ceil(((t - y) / 864e5 + 1) / 7); };
@@ -93,19 +71,22 @@ function renderTicker() {
   const weSum = CO.reduce((a, c) => a + (c.we || 0), 0);
   $('ticker').innerHTML = [
     ['Termine heute', ap, ''], ['Offene Aufgaben', ot.length + (over ? ' · ' + over + '!' : ''), over ? 'o' : ''],
-    ['Top 20 · WE', Math.round(weSum / 1000) + ' Tsd.', 'o'], ['Strom Cal-27 (Beispiel)', '145,25', ''], ['TTF (Beispiel)', '80,20', '']
+    ['Top 20 · WE', Math.round(weSum / 1000) + ' Tsd.', 'o']
   ].map(([l, v, c]) => `<span class="chip ${c}">${l}<b class="num">${esc(v)}</b></span>`).join('');
 }
 
 /* ---------- Aufgaben ---------- */
-let tf = 'open';
+let tf = 'next';
 function renderTasks() {
   const po = { hoch: 0, mittel: 1, niedrig: 2 };
   const list = S.tasks.filter((t) => !t.del && (tf === 'done' ? t.x : !t.x)).sort((a, b) => a.d.localeCompare(b.d) || po[a.p] - po[b.p]);
+  const offen = openT().length;
+  $('tf').querySelector('[data-f=open]').textContent = offen > 1 ? `Alle (${offen})` : 'Alle';
+  if (tf === 'next') list.splice(1);
   $('tasks').innerHTML = list.length ? list.map((t) => {
     const over = !t.x && t.d < today(); const td = t.d === today();
     return `<div class="task ${t.x ? 'done' : ''}"><span class="pr ${t.p}" title="Priorität ${t.p}"></span><input type="checkbox" data-id="${t.id}" ${t.x ? 'checked' : ''} aria-label="erledigt"><span class="t" title="${esc(t.t)}">${esc(t.t)}</span><span class="due ${over ? 'over' : ''}">${over ? 'überfällig' : td ? 'heute' : de(t.d).slice(0, 6)}</span><button type="button" class="weg" data-weg="${t.id}" aria-label="Aufgabe löschen: ${esc(t.t)}">×</button></div>`;
-  }).join('') : `<div class="due" style="padding:.5rem">${tf === 'done' ? 'Noch nichts erledigt.' : 'Alles erledigt.'}</div>`;
+  }).join('') : `<div class="due" style="padding:.5rem">${tf === 'done' ? 'Noch nichts erledigt.' : 'Keine offene Aufgabe. Leg unten die nächste an.'}</div>`;
   renderTicker();
 }
 $('tasks').addEventListener('change', (e) => { const t = S.tasks.find((x) => x.id == e.target.dataset.id); if (!t) return; t.x = e.target.checked; neu(t); save(); renderTasks(); if (t.x) toast('Erledigt: ' + t.t); });
@@ -174,13 +155,6 @@ function renderPrio() {
 $('prio').addEventListener('click', (e) => { const b = e.target.closest('.pc'); if (b) pick(b.dataset.id); });
 $('detail').addEventListener('click', (e) => { if (e.target.id !== 'mkTask') return; const c = CO.find((x) => x.id === sel); aufgabe(`${c.n}: ${c.next}`, c.hot ? 'hoch' : 'mittel'); toast('Aufgabe angelegt: ' + c.n); });
 
-/* ---------- Funnel ---------- */
-function renderFunnel() {
-  const mx = FUNNEL[0][1];
-  $('funnel').innerHTML = FUNNEL.map(([l, v], i) => `<div class="fr"><span class="l">${l}</span><span class="bar"><i style="width:${Math.max(18, v / mx * 100)}%"><b class="num">${v}</b></i></span><span class="cr num">${i ? Math.round(v / FUNNEL[i - 1][1] * 100) + ' %' : ''}</span></div>`).join('') +
-    `<div class="fr" style="margin-top:.15rem"><span class="l">Lead → Abschluss</span><span></span><span class="cr num">${Math.round(FUNNEL[4][1] / mx * 100)} %</span></div>`;
-}
-
 /* ---------- Einwände (Wissensbasis v0.1) ---------- */
 let oCat = 'A', oSel = 'A1';
 function renderObj() {
@@ -214,9 +188,12 @@ function renderCal() {
 }
 function renderAppts() {
   const d = new Date(); const hm = pad(d.getHours()) + ':' + pad(d.getMinutes());
-  const list = APPTS.filter((a) => a.d >= cs).sort((a, b) => (a.d + a.t).localeCompare(b.d + b.t)).slice(0, 4);
-  $('appts').innerHTML = list.length ? list.map((a) => { const isT = a.d === today(); const past = isT && a.t < hm; const nx = isT && !past && list.filter((x) => x.d === today() && x.t >= hm)[0] === a;
-    return `<div class="ap ${past ? 'past' : ''} ${nx ? 'now' : ''}"><span class="tt num">${isT ? a.t : de(a.d).slice(0, 6)}<br><span style="color:#9A9A98;font-weight:500">${isT ? 'heute' : a.t}</span></span><span><span class="ti" style="display:block">${esc(a.ti)}</span><span class="cu" style="display:block">${esc(a.c || 'intern')}</span></span></div>`; }).join('') : '<div class="due">Keine Termine.</div>';
+  const list = APPTS.filter((a) => a.d >= cs && !(a.d === today() && a.bis && a.bis <= hm)).slice(0, 4);
+  const naechster = list.find((a) => a.d === today() && a.t);
+  $('appts').innerHTML = list.length ? list.map((a) => { const isT = a.d === today(); const zeit = a.t || 'ganztägig';
+    return `<div class="ap ${a === naechster ? 'now' : ''}"><span class="tt num">${isT ? zeit : de(a.d).slice(0, 6)}<br><span style="color:#9A9A98;font-weight:500">${isT ? 'heute' : zeit}</span></span><span><span class="ti" style="display:block">${a.link ? `<a href="${esc(a.link)}" target="_blank" rel="noopener">${esc(a.ti)}</a>` : esc(a.ti)}</span><span class="cu" style="display:block">${esc(a.c)}</span></span></div>`; }).join('')
+    : kalGeladen ? `<div class="due">Keine Termine ab ${cs === today() ? 'heute' : 'dem ' + de(cs)}.</div>` : '';
+  $('kalS').textContent = kalStatus.text; $('kalB').hidden = !kalStatus.knopf;
 }
 $('cal').addEventListener('click', (e) => { const b = e.target.closest('button[data-d]'); if (!b) return; cs = b.dataset.d; renderCal(); });
 $('calPrev').onclick = () => { cm.setMonth(cm.getMonth() - 1); renderCal(); };
@@ -342,10 +319,13 @@ hot?.snapshot?.(() => ({ v: document.body.dataset.view, t: $('taskIn').value, w:
 const zurueckholen = (d) => { if (!d?.v) return; zeige(d.v); $('taskIn').value = d.t || ''; $('what').value = d.w; $('oQ').value = d.q || ''; renderObj(); renderProv(); };
 
 /* ---------- Start ---------- */
-renderTasks(); renderMails(); renderPrio(); renderFunnel(); renderObj(); renderCal(); renderProv(); tick();
+renderTasks(); renderMails(); renderPrio(); renderObj(); renderCal(); renderProv(); tick();
 setInterval(tick, 1000);
 const ro = new ResizeObserver(renderRadar); ro.observe($('radar'));
 if (hot?.ready) hot.ready(zurueckholen); else zurueckholen(hot?.data);
+
+const kal = kalender((liste, status) => { APPTS = liste ?? []; kalGeladen = !!liste; kalStatus = status; renderCal(); renderTicker(); });
+$('kalB').onclick = kal.laden;
 
 cloud = wolke({
   lesen: () => zuBestand(S),

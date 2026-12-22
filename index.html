@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>WOWI Command Center | Julian Heißwolf</title>
-<meta name="claude:search" content="Einseitige Vertriebs-Kommandozentrale für einen Außendienstler im Energievertrieb an die Wohnungswirtschaft: Uhr, Kalender, Aufgaben, E-Mails, radarartiger Sales Circle mit priorisierten Unternehmen, Sales Funnel, Netto-Gehaltsrechner mit Provision nach Provisionsvereinbarung und Lohnsteuer, Einwandbehandlung aus der Wissensbasis. Dunkles, holografisches Cockpit in Schwarz, Grau, Orange und Weiß, alles ohne Scrollen auf einem Monitor. Auf dem Handy eine App-Ansicht mit Tab-Leiste. Kalender, Posteingang und Funnel zeigen Beispieldaten.">
+<meta name="claude:search" content="Einseitige Vertriebs-Kommandozentrale für einen Außendienstler im Energievertrieb an die Wohnungswirtschaft: Uhr, Google Kalender, nächste Aufgabe, E-Mails, radarartiger Sales Circle mit priorisierten Unternehmen, Netto-Gehaltsrechner mit Provision nach Provisionsvereinbarung und Lohnsteuer, Einwandbehandlung aus der Wissensbasis. Dunkles, holografisches Cockpit in Schwarz, Grau, Orange und Weiß, alles ohne Scrollen auf einem Monitor. Auf dem Handy eine App-Ansicht mit Tab-Leiste. Der Posteingang zeigt Beispieldaten.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -24,7 +24,7 @@
   <main>
     <div class="col left">
       <section class="p" data-view="heute" aria-label="Aufgaben">
-        <div class="h"><h2>Aufgaben &amp; To-dos</h2><div class="seg" id="tf"><button type="button" data-f="open" class="on">Offen</button><button type="button" data-f="done">Erledigt</button></div></div>
+        <div class="h"><h2>Aufgaben &amp; To-dos</h2><div class="seg" id="tf"><button type="button" data-f="next" class="on">Nächste</button><button type="button" data-f="open">Alle</button><button type="button" data-f="done">Erledigt</button></div></div>
         <div class="list" id="tasks"></div>
         <form class="add" id="taskForm"><input id="taskIn" placeholder="Neue Aufgabe …" aria-label="Neue Aufgabe" required><input type="date" id="taskD" aria-label="Fällig am"><button class="btn" type="submit" aria-label="Aufgabe hinzufügen">+</button></form>
         <div class="note" id="sync" role="status"></div>
@@ -45,16 +45,11 @@
         </div>
       </section>
       <div class="duo">
-        <section class="p" data-view="mehr" aria-label="Sales Funnel">
-          <div class="h"><h2>Sales Funnel 2027</h2><small>Beispielzahlen</small></div>
-          <div class="fn" id="funnel"></div>
-        </section>
         <section class="p" data-view="einwand" aria-label="Häufigste Einwände">
           <div class="h"><h2>Einwände</h2><small title="Wissensbasis v0.1 vom 07.12.2026, Entwurf, nicht freigegeben">Entwurf v0.1 · nicht freigegeben</small></div>
           <input type="search" id="oQ" placeholder="Stichwort, z. B. Preis oder Laufzeit" aria-label="Einwände durchsuchen">
           <div class="cats" id="ocats"></div>
-          <div class="ob" id="objs"></div>
-          <div class="ans" id="ans"></div>
+          <div class="oa"><div class="ob" id="objs"></div><div class="ans" id="ans"></div></div>
         </section>
       </div>
     </div>
@@ -64,7 +59,7 @@
         <div class="calh"><button type="button" id="calPrev" aria-label="Vormonat">‹</button><span id="calT"></span><button type="button" id="calNext" aria-label="Folgemonat">›</button></div>
         <div class="cal" id="cal"></div>
         <div class="appts" id="appts"></div>
-        <div class="note">Beispieltermine. Dein echter Kalender ist noch nicht angebunden.</div>
+        <div class="note"><span id="kalS" role="status"></span> <button type="button" class="linkb" id="kalB" hidden>Kalender laden</button></div>
       </section>
       <section class="p" data-view="geld" aria-label="Gehalt und Provision">
         <div class="h"><h2>Gehalt &amp; Provision</h2><div class="seg"><button type="button" id="pmPrev" aria-label="Vormonat">‹</button><button type="button" id="pmLbl" class="on" style="min-width:5.6rem"></button><button type="button" id="pmNext" aria-label="Folgemonat">›</button></div></div>
@@ -88,7 +83,7 @@
     <button type="button" data-v="top20"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4.5"/><path d="M12 12l6.4-6.4"/></svg>Top 20</button>
     <button type="button" data-v="einwand"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H11l-4 4v-4H4zM8 9h8M8 12h5"/></svg>Einwände</button>
     <button type="button" data-v="geld"><svg viewBox="0 0 24 24"><path d="M17.5 6.5A7 7 0 1 0 17.5 17.5M3.5 10.5h9M3.5 13.5h9"/></svg>Gehalt</button>
-    <button type="button" data-v="mehr"><svg viewBox="0 0 24 24"><path d="M4 6h16v12H4zM4 7l8 6 8-6"/></svg>Mehr</button>
+    <button type="button" data-v="mehr"><svg viewBox="0 0 24 24"><path d="M4 6h16v12H4zM4 7l8 6 8-6"/></svg>Mails</button>
   </nav>
 </div>
 <div class="ov" id="ov" role="dialog" aria-modal="true" aria-label="Gehalt und Provision"><div class="md"><button type="button" class="btn g x" id="ovX">Schließen</button><h3>Gehalt &amp; Provision · Julian Heißwolf</h3><div class="tabs seg" id="ovTabs"><button type="button" data-t="abr" class="on">Abrechnung</button><button type="button" data-t="ver">Verträge</button><button type="button" data-t="ein">Einstellungen</button><button type="button" data-t="reg">Regeln &amp; Prüfpunkte</button></div><div id="ovB"></div></div></div>
