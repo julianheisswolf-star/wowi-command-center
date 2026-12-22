@@ -64,7 +64,7 @@ HubSpot verlangt beim Anmelden ein Client-Geheimnis. Das gehört nicht in eine A
 - Widgets und Push vom Server brauchen den eigenen Build und sind nicht gebaut. Lokale Erinnerungen gehen.
 - Assistent: feste Regeln, kein KI-Modell. Sprachnotizen über das Diktat der iOS-Tastatur, Memos werden nicht verschriftlicht.
 - Kein Abgleich zwischen Geräten. Daten liegen nur auf dem iPhone.
-- Kein offizielles Logo eingebaut: `src/marke/logo.ts` ist dafür vorbereitet.
+- App-Symbol: neutral gestaltet, kein Firmenlogo. Das Originallogo steht in `src/marke/logo.ts` und kommt von der Unternehmenswebsite. Vor einer Weitergabe der App das Marketing um Freigabe bitten.
 
 ## Aufbau
 

@@ -79,7 +79,7 @@ export default function Home() {
   return (
     <Ansicht kopf={<>
       <Reihe style={{ minHeight: 48, justifyContent: 'space-between' }}>
-        <Reihe style={{ gap: 11, flex: 1 }}><Avatar groesse={44} onPress={() => router.push('/profil')} /><View style={{ flex: 1, minWidth: 0 }}><Reihe><Logo hoehe={18} /><Demo /></Reihe><T g="kopf" s="stark" kopf passend>{begruessung(stundeVon(jetzt))}, {e.vorname}!</T></View></Reihe>
+        <Reihe style={{ gap: 11, flex: 1 }}><Avatar groesse={44} onPress={() => router.push('/profil')} /><View style={{ flex: 1, minWidth: 0 }}><Reihe style={{ marginBottom: 3 }}><Logo hoehe={24} /><Demo /></Reihe><T g="kopf" s="stark" kopf passend>{begruessung(stundeVon(jetzt))}, {e.vorname}!</T></View></Reihe>
         <Reihe><Rund Icon={Sparkles} name="Assistent öffnen" farbe={f.akzentText} onPress={() => router.push('/assistent')} /><Rund Icon={Bell} name={`Hinweise, ${hinweise.length}`} punkt={hinweise.length > 0 && gelesen?.slice(0, 10) !== jetzt.toISOString().slice(0, 10)} onPress={() => router.push('/hinweise')} /></Reihe>
       </Reihe>
     </>}>

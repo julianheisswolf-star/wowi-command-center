@@ -4,6 +4,7 @@ import { AppState, StyleSheet, View } from 'react-native';
 import { sperre } from '@/services/geraet';
 import { useStore } from '@/store';
 import { Knopf, T } from './basis';
+import { Logo } from './logo';
 import { useFarben } from './thema';
 
 /** Verdeckt die App beim Start, nach dem Zurückkehren und im App-Umschalter, wenn die Sperre an ist. */
@@ -24,6 +25,7 @@ export function Sperre() {
   if (!an || (!zu && !verdeckt)) return null;
   return (
     <View style={[StyleSheet.absoluteFill, { zIndex: 100, backgroundColor: f.grund, alignItems: 'center', justifyContent: 'center', gap: 14, padding: 32 }]}>
+      <View style={{ position: 'absolute', top: 96 }}><Logo hoehe={44} /></View>
       <LockKeyhole size={36} color={f.akzent} strokeWidth={1.7} /><T g="titel" s="stark">Gesperrt</T>
       {zu && <Knopf titel="Entsperren" onPress={() => void oeffne()} style={{ minWidth: 200 }} />}
     </View>
